@@ -1,5 +1,4 @@
-# muhsabaha
-مname: muhsabaha
+name: muhsabaha
 description: تطبيق محسبحة - مسبحة إلكترونية ومكتبة أذكار بنظام Offline-First
 publish_to: 'none'
 version: 1.0.0+1
@@ -26,4 +25,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-سبحة ذكر 
