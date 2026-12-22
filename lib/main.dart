@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:http/http.dart' as http;
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' as intl;
 import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -278,7 +278,7 @@ class DatabaseHelper {
 
   Future<void> incrementTodayLog(int amount) async {
     final db = await instance.database;
-    final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    final today = intl.DateFormat('yyyy-MM-dd').format(DateTime.now());
     final existing = await db.query('tasbih_logs', where: 'date_key = ?', whereArgs: [today]);
 
     if (existing.isEmpty) {
@@ -292,9 +292,9 @@ class DatabaseHelper {
   Future> getStats() async {
     final db = await instance.database;
     final now = DateTime.now();
-    final todayKey = DateFormat('yyyy-MM-dd').format(now);
-    final monthPrefix = DateFormat('yyyy-MM').format(now);
-    final yearPrefix = DateFormat('yyyy').format(now);
+    final todayKey = intl.DateFormat('yyyy-MM-dd').format(now);
+    final monthPrefix = intl.DateFormat('yyyy-MM').format(now);
+    final yearPrefix = intl.DateFormat('yyyy').format(now);
 
     final todayRes = await db.rawQuery('SELECT SUM(count) as total FROM tasbih_logs WHERE date_key = ?', [todayKey]);
     final monthRes = await db.rawQuery('SELECT SUM(count) as total FROM tasbih_logs WHERE date_key LIKE ?', ['$monthPrefix%']);
@@ -307,11 +307,12 @@ class DatabaseHelper {
     };
   }
 
-  Future<int> upsertRemotePublicAdhkar(List> remoteItems) async {
+  Future<int> upsertRemotePublicAdhkar(List<dynamic> remoteItems) async {
     final db = await instance.database;
     int updated = 0;
 
-    for (final item in remoteItems) {
+    for (final rawItem in remoteItems) {
+      final item = Map<String, dynamic>.from(rawItem as Map);
       final remoteId = item['id'] as int;
       final existing = await db.query('adhkar', where: 'remote_id = ?', whereArgs: [remoteId]);
 
@@ -373,7 +374,7 @@ class SyncService {
 
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
-        final count = await DatabaseHelper.instance.upsertRemotePublicAdhkar(data.cast>());
+        final count = await DatabaseHelper.instance.upsertRemotePublicAdhkar(data);
         return 'تمت المزامنة بنجاح: تم تحديث $count ذكر دون المساس بأذكارك الخاصة.';
       } else {
         return 'تعذرت المزامنة (رمز الخطأ: ${response.statusCode}). تبقى النسخة المحلية سليمة.';
